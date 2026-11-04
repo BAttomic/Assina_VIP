@@ -16,6 +16,7 @@ const QUICK_LINKS: FooterLink[] = [
   { label: "Produtos", href: "/produtos" },
   { label: "Categorias", href: "/categorias" },
   { label: "Avaliações", href: "/avaliacoes" },
+  { label: "Blog", href: "/blog" },
   { label: "Carrinho", href: "/carrinho" },
 ];
 

@@ -46,9 +46,6 @@
 .see-more-button { align-self: center; margin-top: 32px; padding: 12px 56px; border: 1px solid #545454; border-radius: var(--radius-md); background: #fff; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 500; line-height: 24px; transition: background var(--ease); }
 .see-more-button:hover { background: var(--surface); }
 
-.similar-section { width: min(calc(100% - var(--gutter)), var(--max)); margin: 0 auto; padding: var(--section-y) 0; }
-.similar-section h2 { margin: 0 0 32px; font-size: 24px; font-weight: 500; line-height: 32px; }
-
 @media (max-width: 900px) {
   .breadcrumb-wrap { padding: 24px 0; }
   .product-hero { grid-template-columns: 1fr; padding: 8px 0 64px; gap: 32px; }
@@ -77,5 +74,4 @@
   .steps { gap: 16px; }
   .details-card h3.how-title { margin-top: 32px; }
   .see-more-button { width: 100%; }
-  .similar-section h2 { font-size: 20px; margin-bottom: 20px; }
 }

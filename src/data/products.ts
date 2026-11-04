@@ -16,6 +16,8 @@ export type Product = {
   /** Com slug, o card vira link para /produto/[slug]. Hoje só o Netflix tem página. */
   slug?: string;
   featured?: boolean;
+  /** Unidades vendidas (MOCK). Define a ordem da vitrine "Mais Vendidos" na home. */
+  sales: number;
 };
 
 export type ProductDetail = {
@@ -31,25 +33,38 @@ export type ProductDetail = {
 };
 
 export const subscriptionProducts: Product[] = [
-  { id: "spotify-90", name: "Spotify Premium", duration: "90 Dias", price: 9, image: "/assets/spotify.jpg", category: "assinaturas", featured: true },
-  { id: "netflix-30", name: "Netflix Premium 4K Ultra HD", duration: "30 Dias", price: 25.35, image: "/assets/netflix.jpg", category: "assinaturas", slug: "netflix-premium" },
-  { id: "discord-30", name: "Discord Nitro", duration: "30 Dias", price: 3.99, image: "/assets/discord.jpg", category: "assinaturas" },
-  { id: "capcut-30", name: "Capcut Pro", duration: "30 Dias", price: 5.49, image: "/assets/capcut.jpg", category: "assinaturas" },
-  { id: "canva-30", name: "Canva Pro", duration: "30 Dias", price: 3.69, image: "/assets/canva.jpg", category: "assinaturas" },
-  { id: "galaxy-fold", name: "Galaxy Z Fold5 Unlocked", duration: "256GB | Phantom Black", price: 1799, image: "/assets/galaxy-fold.jpg", category: "eletronicos" },
-  { id: "galaxy-buds", name: "Galaxy Buds FE", duration: "Graphite", price: 99.99, image: "/assets/galaxy-buds.jpg", category: "eletronicos" },
-  { id: "ipad-9", name: "Apple iPad 9 10.2\" 64GB Wi-Fi", duration: "Silver (MK2L3) 2021", price: 398, image: "/assets/ipad.jpg", category: "eletronicos" }
+  { id: "spotify-90", name: "Spotify Premium", duration: "90 Dias", price: 9, image: "/assets/spotify.jpg", category: "assinaturas", featured: true, sales: 1240 },
+  { id: "netflix-30", name: "Netflix Premium 4K Ultra HD", duration: "30 Dias", price: 25.35, image: "/assets/netflix.jpg", category: "assinaturas", slug: "netflix-premium", sales: 1580 },
+  { id: "discord-30", name: "Discord Nitro", duration: "30 Dias", price: 3.99, image: "/assets/discord.jpg", category: "assinaturas", sales: 960 },
+  { id: "capcut-30", name: "Capcut Pro", duration: "30 Dias", price: 5.49, image: "/assets/capcut.jpg", category: "assinaturas", sales: 410 },
+  { id: "canva-30", name: "Canva Pro", duration: "30 Dias", price: 3.69, image: "/assets/canva.jpg", category: "assinaturas", sales: 530 },
+  { id: "galaxy-fold", name: "Galaxy Z Fold5 Unlocked", duration: "256GB | Phantom Black", price: 1799, image: "/assets/galaxy-fold.jpg", category: "eletronicos", sales: 38 },
+  { id: "galaxy-buds", name: "Galaxy Buds FE", duration: "Graphite", price: 99.99, image: "/assets/galaxy-buds.jpg", category: "eletronicos", sales: 145 },
+  { id: "ipad-9", name: "Apple iPad 9 10.2\" 64GB Wi-Fi", duration: "Silver (MK2L3) 2021", price: 398, image: "/assets/ipad.jpg", category: "eletronicos", sales: 92 }
 ];
 
 export const discountedProducts: Product[] = [
-  { id: "iphone-14-512", name: "Apple iPhone 14 Pro 512GB Gold", duration: "(MQ233)", price: 1437, image: "/assets/iphone-gold.jpg", category: "eletronicos" },
-  { id: "airpods-max", name: "AirPods Max Silver", duration: "Starlight Aluminium", price: 549, image: "/assets/airpods-max.jpg", category: "eletronicos" },
-  { id: "watch-9", name: "Apple Watch Series 9 GPS", duration: "41mm Starlight Aluminium", price: 399, image: "/assets/apple-watch.jpg", category: "eletronicos" },
-  { id: "iphone-14-1tb", name: "Apple iPhone 14 Pro 1TB Gold", duration: "(MQ2V3)", price: 1499, image: "/assets/iphone-blue.jpg", category: "eletronicos" }
+  { id: "iphone-14-512", name: "Apple iPhone 14 Pro 512GB Gold", duration: "(MQ233)", price: 1437, image: "/assets/iphone-gold.jpg", category: "eletronicos", sales: 61 },
+  { id: "airpods-max", name: "AirPods Max Silver", duration: "Starlight Aluminium", price: 549, image: "/assets/airpods-max.jpg", category: "eletronicos", sales: 74 },
+  { id: "watch-9", name: "Apple Watch Series 9 GPS", duration: "41mm Starlight Aluminium", price: 399, image: "/assets/apple-watch.jpg", category: "eletronicos", sales: 118 },
+  { id: "iphone-14-1tb", name: "Apple iPhone 14 Pro 1TB Gold", duration: "(MQ2V3)", price: 1499, image: "/assets/iphone-blue.jpg", category: "eletronicos", sales: 27 }
 ];
 
 /** Catálogo completo (vitrine + ofertas), na ordem padrão da loja. Usado em /produtos e nas categorias. */
 export const allProducts: Product[] = [...subscriptionProducts, ...discountedProducts];
+
+/** Produtos pelos ids, na ordem pedida. Ids que não existem são ignorados. */
+export function getProductsByIds(ids: string[]): Product[] {
+  return ids.flatMap((id) => allProducts.find((product) => product.id === id) ?? []);
+}
+
+/** Quantos produtos aparecem na vitrine "Mais Vendidos" da home. */
+const BEST_SELLERS_LIMIT = 8;
+
+/** Os produtos mais vendidos do catálogo, do que mais vende para o que menos vende. */
+export const bestSellerProducts: Product[] = [...allProducts]
+  .sort((a, b) => b.sales - a.sales)
+  .slice(0, BEST_SELLERS_LIMIT);
 
 /** Detalhe exibido em /produto/[slug]. Por enquanto é sempre o Netflix, qualquer que seja o slug. */
 export const productDetail: ProductDetail = {

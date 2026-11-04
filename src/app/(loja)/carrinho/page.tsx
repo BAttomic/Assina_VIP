@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Minus, Plus, ShoppingCart, X } from "lucide-react";
 import { useMemo, useState } from "react";
+import SimilarProducts from "@/components/product/SimilarProducts";
 import { formatPrice } from "@/lib/format";
 
 // Carrinho ainda é mock: um único item fixo, só a quantidade e o cupom são interativos.
@@ -88,6 +89,9 @@ export default function CartPage() {
           </aside>
         </div>
       </div>
+
+      {/* MOCK: o carrinho tem sempre o Netflix, então ele não é sugerido. */}
+      <SimilarProducts title="Itens Relacionados" excludeId="netflix-30" />
     </main>
   );
 }

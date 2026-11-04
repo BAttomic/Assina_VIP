@@ -1,17 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronDown, ChevronRight, Store } from "lucide-react";
-import ProductCard from "@/components/product/ProductCard";
 import PurchaseBenefits from "@/components/product/PurchaseBenefits";
 import PurchaseFaq from "@/components/product/PurchaseFaq";
-import { productDetail as product, subscriptionProducts } from "@/data/products";
+import SimilarProducts from "@/components/product/SimilarProducts";
+import { productDetail as product } from "@/data/products";
 import { discountPercent, formatPrice } from "@/lib/format";
 
 // O slug ainda não é lido: toda URL /produto/* mostra o mock de productDetail.
 // Quando houver API, buscar pelo slug com `const { slug } = await props.params`
 // (params é Promise no Next 16) e tipar com PageProps<"/produto/[slug]">.
 export default function ProductDetailsPage() {
-  const similarProducts = subscriptionProducts.slice(0, 4);
   const discount = discountPercent(product.oldPrice, product.price);
 
   return (
@@ -98,14 +97,7 @@ export default function ProductDetailsPage() {
         </div>
       </section>
 
-      <section className="similar-section">
-        <h2>Produtos Similares</h2>
-        <div className="product-grid similar-grid">
-          {similarProducts.map((item) => (
-            <ProductCard key={item.id} product={item} />
-          ))}
-        </div>
-      </section>
+      <SimilarProducts />
     </main>
   );
 }

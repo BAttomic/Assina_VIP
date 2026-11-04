@@ -1,4 +1,5 @@
 import Hero from "@/components/home/Hero";
+import BlogSection from "@/components/home/BlogSection";
 import CategorySection from "@/components/home/CategorySection";
 import ProductSection from "@/components/home/ProductSection";
 import PromoBanner from "@/components/home/PromoBanner";
@@ -12,6 +13,7 @@ export default function HomePage() {
       <CategorySection />
       <ProductSection />
       <PromoBanner />
+      <BlogSection />
     </main>
   );
 }

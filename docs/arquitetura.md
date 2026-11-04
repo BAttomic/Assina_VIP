@@ -24,6 +24,7 @@ Um único deploy, com módulos internos separados por domínio. Cada módulo tem
 | Assinatura | Cobrança recorrente, ciclo de vida (ativa, pausada, cancelada) |
 | Cupom/Promoção | Regras de desconto |
 | Cliente | Opcional, conta criada depois da compra |
+| Blog | Posts para SEO e comunicação com clientes, publicados pelo dono num painel |
 
 Motivos: custo de um serviço só, velocidade de entrega com equipe pequena, transações ACID do Postgres cobrindo reserva, pedido e pagamento sem saga distribuída, e caminho de evolução aberto.
 
@@ -97,5 +98,50 @@ Plataformas como VTEX ou commercetools ficam caras e superdimensionadas para 100
 | Catálogo | Home (`/`) e página de produto (`/produto/[slug]`) | `src/data/products.ts` (mock) |
 | Carrinho e Cupom | `/carrinho` | Estado local da página, item fixo |
 | Pedido e Pagamento | `/checkout` | Estado local, resumo fixo, sem gateway |
+| Blog | Home (seção do blog), `/blog` e `/blog/[slug]` | `src/data/blog.ts` (mock), lido só por `getPosts()` e `getPostBySlug()` |
 
 Os tipos `Product` e `ProductDetail` em `src/data/products.ts` são o primeiro rascunho do contrato com a API. Quando o back-end existir, os arrays mock saem e os tipos passam a descrever a resposta da API.
+
+## Blog
+
+Quem escreve os posts é o dono do projeto, que não é desenvolvedor. Por isso os posts precisam vir de um **painel** onde ele escreve, salva rascunho e publica, sem mexer no código. O front já está pronto para isso.
+
+### O que o front já faz
+
+- `/blog`, `/blog/[slug]`, seção na Home, sitemap e SEO por post (ver [paginas-e-fluxos.md](paginas-e-fluxos.md)).
+- Tudo lê os posts por **duas funções** em `src/data/blog.ts`: `getPosts()` (publicados, do mais recente ao mais antigo) e `getPostBySlug(slug)` (um post ou `null`). Ligar o painel é trocar o corpo dessas duas funções. As páginas não mudam.
+
+### Painel: duas opções a decidir com o back-end
+
+| Opção | Prós | Contras |
+|---|---|---|
+| **Painel próprio**, dentro do painel administrativo da loja | Um lugar só para produtos, pedidos e posts, com o visual que quiserem | Editor de texto, upload de imagem e rascunho/publicação feitos do zero |
+| **CMS pronto** (ex.: Payload, Strapi, Sanity) | Editor, upload e rascunho prontos; o dono começa a escrever antes | Mais uma peça para manter e atualizar. O Payload usa PostgreSQL e roda junto do Next, mas confirmar compatibilidade com o Next 16 antes |
+
+Se o painel administrativo já vai existir, o blog cabe como uma tela dele. Se a prioridade é publicar logo, um CMS pronto é mais rápido.
+
+### Contrato de um post
+
+Espelha o tipo `BlogPost` de `src/data/blog.ts`. O back-end pode guardar mais coisas, mas o front precisa destes campos:
+
+| Campo | Tipo | Obrigatório | Observação |
+|---|---|---|---|
+| `slug` | texto | sim | Endereço do post (`/blog/<slug>`). Único, minúsculo, com hífens. Não mudar depois de publicado (quebra links e SEO) |
+| `title` | texto | sim | Título exibido |
+| `excerpt` | texto | sim | Resumo do card. Também é a meta description padrão. Ideal até ~160 caracteres |
+| `content` | blocos | sim | Texto do post. Hoje: parágrafo, subtítulo e lista. Se o editor gerar outro formato (rich text, Markdown), converter para blocos ou trocar o renderizador da página |
+| `coverImage` | URL | sim | Capa do card e do post, também usada no Open Graph. Proporção perto de 16:9 |
+| `coverAlt` | texto | sim | Descrição da capa para acessibilidade |
+| `author` | texto | sim | Nome exibido e usado no JSON-LD |
+| `publishedAt` | data | sim | Ordena os posts |
+| `updatedAt` | data | não | Mostrado como "atualizado em" e enviado ao Google |
+| `status` | rascunho / publicado | sim (no back-end) | `getPosts()` e `getPostBySlug()` só devolvem publicados. Não existe no tipo do front |
+| `tags` | lista de texto | não | Assuntos exibidos no post |
+| `relatedProductIds` | lista de ids de produto | não | Produtos mostrados no fim do post ("compre aqui"). Referência por id, sem o Blog ler as tabelas do Catálogo |
+| `seoTitle`, `seoDescription` | texto | não | Título e descrição só para o Google. Vazios, valem `title` e `excerpt` |
+
+### Ao ligar o painel
+
+- **Revalidação.** As páginas de post são geradas no build. Um post novo é gerado na primeira visita, mas um post **editado** só muda depois de revalidar. Opções: `revalidate` por tempo na rota, ou o painel avisar o Next ao publicar (`revalidatePath("/blog")` e `revalidatePath("/blog/<slug>")`). Ler o guia de cache em `node_modules/next/dist/docs/` antes, porque mudou no Next 16.
+- **Imagens.** Se as capas ficarem num storage externo, liberar o domínio em `images.remotePatterns` no `next.config.ts`.
+- **Conteúdo do editor.** Nunca renderizar HTML vindo do painel sem sanitizar.

@@ -4,6 +4,7 @@ export const NAV_LINKS = [
   { href: "/avaliacoes", label: "Avaliações" },
   { href: "/categorias", label: "Categorias" },
   { href: "/produtos", label: "Produtos" },
+  { href: "/blog", label: "Blog" },
 ];
 
 /** Página atual ou subpágina dela (ex.: /categorias/jogos marca "Categorias"). Âncoras nunca ficam ativas. */

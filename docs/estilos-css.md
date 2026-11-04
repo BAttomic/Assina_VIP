@@ -11,8 +11,9 @@ Todo o CSS fica em `src/styles/`. O layout raiz importa **um único arquivo**, `
 | 1 | `tokens.css` | Variáveis CSS (`:root`) |
 | 2 | `base.css` | Reset mínimo e estilos de elemento (`body`, `button`, `a`). Nenhuma classe |
 | 3 | `layout.css` | Header e Footer |
-| 4 | `product-card.css` | Grade e card de produto, compartilhados entre Home e página de produto |
+| 4 | `product-card.css` | Grade e card de produto, e a seção de sugestões (`.similar-section`), compartilhados entre Home, produto, carrinho e checkout |
 | 4b | `purchase.css` | Vantagens da compra e perguntas frequentes (Home, produto, checkout) |
+| 4c | `blog.css` | Card de post (compartilhado entre Home e `/blog`), `/blog` e `/blog/[slug]`. A seção da Home e a rolagem horizontal no celular ficam em `home.css` |
 | 5 | `home.css` | Hero, categorias, vitrine, banner promocional |
 | 6 | `product-page.css` | `/produto/[slug]` |
 | 7 | `cart.css` | `/carrinho` |

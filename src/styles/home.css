@@ -57,6 +57,14 @@
 .promo-overlay button { padding: 16px 56px; border: 1px solid #fff; border-radius: var(--radius-sm); background: transparent; color: #fff; font-size: 16px; font-weight: 500; line-height: 24px; transition: background var(--ease), color var(--ease); }
 .promo-overlay button:hover { background: #fff; color: var(--text); }
 
+/* Blog (últimos posts, antes do Footer) */
+.blog-section { padding: var(--section-y) 0; background: var(--section); }
+.blog-inner { width: min(calc(100% - var(--gutter)), var(--max)); margin: 0 auto; }
+.blog-heading p { margin: 4px 0 0; color: var(--muted-2); font-size: 16px; line-height: 24px; }
+.blog-see-all { display: inline-flex; align-items: center; gap: 2px; flex: 0 0 auto; color: var(--text); font-size: 16px; font-weight: 500; line-height: 24px; transition: color var(--ease); }
+.blog-see-all:hover { color: var(--accent); }
+.blog-section .blog-grid { margin-top: 32px; }
+
 @media (max-width: 1180px) {
   .category-list { gap: 16px; }
 }
@@ -95,4 +103,11 @@
   .promo-overlay h2 { font-size: 38px; line-height: 44px; }
   .promo-overlay p { font-size: 14px; line-height: 22px; margin: 4px 0 24px; }
   .promo-overlay button { padding: 12px 40px; }
+  .blog-heading p { font-size: 14px; line-height: 21px; }
+  .blog-heading { align-items: flex-start; }
+  .blog-see-all { font-size: 14px; }
+  /* No celular os posts da Home rolam na horizontal, com o próximo card aparecendo na borda */
+  .blog-section .blog-grid { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 80%; gap: 12px; margin-top: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .blog-section .blog-grid::-webkit-scrollbar { display: none; }
+  .blog-section .blog-card { scroll-snap-align: start; }
 }

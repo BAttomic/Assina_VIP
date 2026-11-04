@@ -31,7 +31,13 @@ export default function ProductCard({ product, wishlist = false }: Props) {
   );
 
   if (product.slug) {
-    return <Link href={`/produto/${product.slug}`} className="product-card-link">{content}</Link>;
+    // Abre em nova aba de propósito: se o cliente desistir e fechar a aba do produto,
+    // a vitrine continua aberta na aba de origem para ele ver outras ofertas.
+    return (
+      <Link href={`/produto/${product.slug}`} target="_blank" rel="noopener" className="product-card-link">
+        {content}
+      </Link>
+    );
   }
 
   return content;

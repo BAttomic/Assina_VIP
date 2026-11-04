@@ -6,6 +6,7 @@ import { Lock, ShieldCheck } from "lucide-react";
 import CreditCard3D from "@/components/checkout/CreditCard3D";
 import PaymentSummary from "@/components/checkout/PaymentSummary";
 import AlternativePayment from "@/components/checkout/AlternativePayment";
+import SimilarProducts from "@/components/product/SimilarProducts";
 import {
   PRIVATE_FIELD,
   cardNumberFace,
@@ -166,6 +167,9 @@ export default function CheckoutPage() {
           </section>
         </div>
       </div>
+
+      {/* MOCK: o pedido é sempre o Netflix (ver PaymentSummary), então ele não é sugerido. */}
+      <SimilarProducts title="Itens Relacionados" excludeId="netflix-30" />
     </main>
   );
 }

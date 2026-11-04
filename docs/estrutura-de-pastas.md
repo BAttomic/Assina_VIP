@@ -4,7 +4,9 @@
 Assina_VIP/
 ├── src/
 │   ├── app/                         # Só rotas (App Router). Nada de componente reutilizável aqui
-│   │   ├── layout.tsx               # Layout raiz: <html>, metadata, importa o CSS global
+│   │   ├── layout.tsx               # Layout raiz: <html>, metadata (com metadataBase), importa o CSS global
+│   │   ├── sitemap.ts               # /sitemap.xml
+│   │   ├── robots.ts                # /robots.txt
 │   │   ├── favicon.ico
 │   │   └── (loja)/                  # Route group da loja: não aparece na URL
 │   │       ├── layout.tsx           # Casca da loja: Header + página + Footer
@@ -14,26 +16,31 @@ Assina_VIP/
 │       ├── categorias/page.tsx  # /categorias
 │       ├── categorias/[slug]/page.tsx # /categorias/:slug
 │       ├── avaliacoes/          # /avaliacoes (page, loading, error)
+│       ├── blog/page.tsx        # /blog
+│       ├── blog/[slug]/page.tsx # /blog/:slug
 │   │       ├── carrinho/page.tsx    # /carrinho
 │   │       └── checkout/page.tsx    # /checkout
 │   ├── components/                  # Componentes agrupados por área
 │   │   ├── layout/                  # Header, Footer
-│   │   ├── home/                    # Hero, CategorySection, ProductSection, PromoBanner
-│   │   ├── product/                 # ProductCard, PurchaseBenefits, PurchaseFaq
+│   │   ├── home/                    # Hero, CategorySection, ProductSection, PromoBanner, BlogSection
+│   │   ├── product/                 # ProductCard, SimilarProducts, PurchaseBenefits, PurchaseFaq
 │   │   ├── catalog/                 # ProductCatalog e catalogQuery (filtros de /produtos)
 │   │   ├── categories/              # CategoryBrowser (busca e grade de /categorias)
 │   │   ├── reviews/                 # Tela de Avaliações
+│   │   ├── blog/                    # BlogCard (Home e /blog)
 │   │   └── checkout/                # CreditCard3D, creditCardScene, PaymentSummary,
 │   │                                # AlternativePayment, cardFormat
 │   ├── data/
 │   │   ├── products.ts              # Tipos de produto + dados MOCK do catálogo
-│   │   └── categories.ts            # Categorias (MOCK) e helpers getCategory / productsInCategory
+│   │   ├── categories.ts            # Categorias (MOCK) e helpers getCategory / productsInCategory
+│   │   └── blog.ts                  # Posts do blog (MOCK) + getPosts / getPostBySlug
 │   ├── lib/
-│   │   └── format.ts                # Utilitários puros usados por várias áreas (preço)
+│   │   ├── format.ts                # Utilitários puros usados por várias áreas (preço, data)
+│   │   └── site.ts                  # SITE_URL e SITE_NAME para links absolutos (SEO)
 │   └── styles/                      # Todo o CSS (ver estilos-css.md)
 │       ├── globals.css              # Entrada única, só @imports em ordem
-│       └── tokens.css, base.css, layout.css, product-card.css,
-│           home.css, product-page.css, cart.css, checkout.css
+│       └── tokens.css, base.css, layout.css, product-card.css, purchase.css,
+│           blog.css, home.css, product-page.css, cart.css, checkout.css, …
 ├── public/
 │   └── assets/                      # Imagens servidas em /assets/*
 ├── docs/                            # Esta documentação

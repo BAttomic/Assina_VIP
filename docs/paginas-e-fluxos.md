@@ -12,6 +12,9 @@ Tudo abaixo é **front-end com dados mock**. Nenhuma página fala com back-end, 
 | `/categorias` | `src/app/(loja)/categorias/page.tsx` | Estática, server + busca client | Grade de categorias com busca |
 | `/categorias/[slug]` | `src/app/(loja)/categorias/[slug]/page.tsx` | Estática (gerada no build), server | Produtos da categoria; slug desconhecido dá 404 |
 | `/avaliacoes` | `src/app/(loja)/avaliacoes/page.tsx` | Estática, server | Sempre no estado vazio: ainda não há fonte de avaliações |
+| `/blog` | `src/app/(loja)/blog/page.tsx` | Estática, server | Lista de posts (mock), do mais recente ao mais antigo |
+| `/blog/[slug]` | `src/app/(loja)/blog/[slug]/page.tsx` | Estática (gerada no build), server | Post completo com SEO; slug desconhecido dá 404 |
+| `/sitemap.xml`, `/robots.txt` | `src/app/sitemap.ts`, `src/app/robots.ts` | Estáticas | Sitemap das páginas públicas e dos posts; robots esconde carrinho e checkout |
 
 Todas as rotas da loja compartilham Header e Footer pelo `src/app/(loja)/layout.tsx`.
 
@@ -34,7 +37,7 @@ Hoje os passos 1 a 3 existem visualmente. Os passos 4 a 6 não existem.
 |---|---|
 | Marca "AssinaVip" | Link para `/` |
 | Busca | Formulário (`next/form`) que leva a `/produtos?q=<termo>`. Funciona sem JavaScript |
-| Navegação | Home (`/`), Avaliações (`/avaliacoes`), Categorias (`/categorias`) e Produtos (`/produtos`). O item da página atual fica marcado (`components/layout/MainNav.tsx`) |
+| Navegação | Home (`/`), Avaliações (`/avaliacoes`), Categorias (`/categorias`), Produtos (`/produtos`) e Blog (`/blog`). O item da página atual fica marcado (`components/layout/MainNav.tsx`) |
 | Carrinho | Link para `/carrinho` |
 | Conta | Botão sem ação |
 
@@ -42,7 +45,7 @@ Abaixo de 900px a navegação dá lugar a um botão de menu (`components/layout/
 
 ## Footer (todas as páginas)
 
-Marca, frase sobre a loja e direitos reservados, mais três colunas: **Links rápidos** (Início, Produtos, Categorias, Avaliações, Carrinho), **Ajuda e políticas** e **Compra** (Pix, cartão, entrega automática, compra sem cadastro). Suporte, Termos de uso, Privacidade e Reembolso aparecem como "em breve", sem link, até existirem. O canal de suporte é a constante `SUPPORT_URL` em `components/layout/Footer.tsx` (hoje `null`). Sem redes sociais por enquanto.
+Marca, frase sobre a loja e direitos reservados, mais três colunas: **Links rápidos** (Início, Produtos, Categorias, Avaliações, Blog, Carrinho), **Ajuda e políticas** e **Compra** (Pix, cartão, entrega automática, compra sem cadastro). Suporte, Termos de uso, Privacidade e Reembolso aparecem como "em breve", sem link, até existirem. O canal de suporte é a constante `SUPPORT_URL` em `components/layout/Footer.tsx` (hoje `null`). Sem redes sociais por enquanto.
 
 ## Home (`/`)
 
@@ -50,10 +53,11 @@ Marca, frase sobre a loja e direitos reservados, mais três colunas: **Links rá
 |---|---|---|
 | Hero | `components/home/Hero.tsx` | Dois banners no topo (Spotify e Netflix) e um largo (Intel) com 10 dots. Setas e dots não fazem nada. Abaixo de 900px o banner lateral some |
 | Categorias | `components/home/CategorySection.tsx` | 5 cards (Os Mais Desejados, Xbox e Microsoft Store, Twitch Drops, Assinaturas, Jogos). Cards e setas sem ação. No celular a lista rola na horizontal |
-| Vitrine | `components/home/ProductSection.tsx` | Abas Assinaturas, Assinaturas Premium e Mais Vendidos, sem ação. Grade com os 8 produtos de `subscriptionProducts` e seção "Discounts up to -50%" com os 4 de `discountedProducts`, que têm botão de favoritar sem ação |
+| Vitrine | `components/home/ProductSection.tsx` | Abas Mais Vendidos (ativa), Assinaturas e Assinaturas Premium, sem ação. Grade com os 8 produtos de `bestSellerProducts` (catálogo ordenado pelo campo mock `sales`, do mais vendido ao menos vendido) e seção "Discounts up to -50%" com os 4 de `discountedProducts`, que têm botão de favoritar sem ação |
 | Banner promocional | `components/home/PromoBanner.tsx` | Imagem de liquidação de verão, texto lorem ipsum e botão "Shop Now" sem ação |
+| Blog | `components/home/BlogSection.tsx` | Última seção antes do Footer. Os 4 posts mais recentes (imagem, título e resumo), cada card leva ao post. "Ver todos" leva a `/blog`. Some se não houver post. No celular a lista rola na horizontal |
 
-O card de produto só vira link quando o produto tem `slug` em `src/data/products.ts`. Hoje apenas o Netflix tem, apontando para `/produto/netflix-premium`.
+O card de produto só vira link quando o produto tem `slug` em `src/data/products.ts`. Hoje apenas o Netflix tem, apontando para `/produto/netflix-premium`. O link abre **em nova aba** em toda a loja (home, `/produtos`, categorias e "produtos similares"), para que a vitrine continue aberta se o cliente fechar a aba do produto.
 
 ## Página de produto (`/produto/[slug]`)
 
@@ -62,7 +66,7 @@ O card de produto só vira link quando o produto tem `slug` em `src/data/product
 - "Adicionar ao Carrinho" leva a `/carrinho`. "Comprar" leva a `/checkout`. Nenhum dos dois adiciona nada a carrinho algum.
 - Detalhes (formato, entrega, acesso, garantia) e "Como funciona" em 3 passos vêm do mock.
 - "Ver Mais" não faz nada.
-- "Produtos Similares" mostra os 4 primeiros de `subscriptionProducts`.
+- "Produtos Similares" (componente `SimilarProducts`) mostra os 4 primeiros de `subscriptionProducts`.
 
 ## Carrinho (`/carrinho`)
 
@@ -70,6 +74,7 @@ O card de produto só vira link quando o produto tem `slug` em `src/data/product
 - Os botões de mais e menos alteram a quantidade, com mínimo de 1. O total é preço vezes quantidade.
 - O campo de código promocional guarda o texto e não aplica desconto. Cupom deve ser validado no back-end.
 - "Remover" não faz nada.
+- No fim da página, "Itens Relacionados" (`SimilarProducts`) sugere 4 assinaturas, sem o Netflix que já está no carrinho. Os cards abrem em nova aba.
 - "Pagamento" leva a `/checkout`.
 - Nada é persistido. Recarregar a página volta para quantidade 1.
 
@@ -109,3 +114,15 @@ O card de produto só vira link quando o produto tem `slug` em `src/data/product
 - O aceite de termos habilita o botão Pagar. O link "termos e condições" aponta para `/termos`, que **não existe** e dá 404.
 - **Pagar não faz nada.** "Voltar" leva a `/carrinho`.
 - Os dados digitados no cartão sobrevivem à troca entre as abas, porque o estado mora na página.
+- No fim da página, "Itens Relacionados" (`SimilarProducts`) sugere 4 assinaturas, sem o Netflix do pedido. Os cards abrem em nova aba, então o cliente não perde o que já digitou no pagamento.
+
+## Blog (`/blog` e `/blog/[slug]`)
+
+Os posts vêm de `src/data/blog.ts`, que hoje é mock. O dono do projeto vai publicar os posts por um painel (ver "Blog" em [arquitetura.md](arquitetura.md)).
+
+- **Acesso aos dados só por `getPosts()` e `getPostBySlug()`.** Nenhuma página ou componente lê o array direto. Quando o painel existir, só o corpo dessas funções muda.
+- `/blog`: breadcrumb, título, descrição e grade com todos os posts (card com data). Estado vazio se não houver post.
+- `/blog/[slug]`: breadcrumb, assuntos (tags), título, resumo, autor e data, capa, texto e, no fim, "Produtos citados neste post" (`SimilarProducts` com `relatedProductIds`; sem produtos citados, mostra a sugestão padrão). Os cards de produto abrem em nova aba.
+- **SEO de cada post:** `<title>` e description (usam `seoTitle`/`seoDescription` quando preenchidos), canonical, Open Graph de artigo com a capa, e JSON-LD `BlogPosting`. O JSON-LD escapa `<` para o texto do post não fechar a tag `<script>`.
+- Os posts existentes no build viram HTML estático. `dynamicParams` fica ligado: um post novo vindo do painel é gerado na primeira visita. Slug inexistente dá 404.
+- URLs absolutas (canonical, Open Graph, sitemap) usam `SITE_URL` de `src/lib/site.ts`, que lê `NEXT_PUBLIC_APP_URL`.

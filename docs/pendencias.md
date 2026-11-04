@@ -20,10 +20,12 @@ Levantadas na integração do front-end em 16/out/2026. Remova o item quando res
 - Contador de itens no ícone do carrinho: depende de estado real de carrinho.
 - Imagens de produtos físicos (iPhone, Galaxy, iPad, AirPods, Apple Watch) e o banner da Intel vieram do Figma de referência. Confirmar se a AssinaVip vai vender esses itens.
 - Metadata mínima: só título e descrição. Faltam Open Graph e ícones.
+- **Posts do blog são exemplos.** Os 4 posts de `src/data/blog.ts` foram escritos para mostrar o layout, com capas reaproveitadas de produtos. Substituir pelos textos do dono quando o painel existir.
 
 ## 🟡 Funcionalidade (tudo é mock hoje)
 
 - **Back-end inexistente.** Stack a definir (ver [arquitetura.md](arquitetura.md)). O PostgreSQL está provisionado e sem uso.
+- **Painel do blog.** O dono precisa publicar posts sem mexer no código. Decidir com o back-end entre painel próprio e CMS pronto, e trocar o corpo de `getPosts()`/`getPostBySlug()` (ver "Blog" em [arquitetura.md](arquitetura.md)). Ao ligar, definir também a revalidação: hoje um post já gerado não é atualizado sem rebuild.
 - **Página de produto ignora o slug** e sempre mostra o Netflix. Só o Netflix tem `slug` no mock.
 - **Carrinho sem estado real:** item fixo, "Remover" sem ação, cupom não aplicado, nada persiste entre páginas.
 - **Avaliações sem fonte de dados:** `/avaliacoes` fica no estado vazio até existir API. Definir com o back-end o formato (rascunho em `components/reviews/types.ts`), quem pode avaliar e se há moderação.
