@@ -1,0 +1,45 @@
+# Dependabot: PRs semanais de atualização. Os alertas de segurança precisam estar ligados
+# em Settings → Code security do repositório.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Sao_Paulo
+    open-pull-requests-limit: 5
+    # Espera a versão ter 14 dias antes de propor (evita adotar release recém-publicada).
+    cooldown:
+      default-days: 14
+    groups:
+      minor-e-patch:
+        update-types: [minor, patch]
+    ignore:
+      # A cena do cartão 3D usa APIs do r128 (docs/checkout-e-cartao-3d.md). Não atualizar sem portar.
+      - dependency-name: three
+      - dependency-name: "@types/three"
+      # Node fica em 22 (mesma versão da imagem). Tipos acompanham.
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Sao_Paulo
+    cooldown:
+      default-days: 14
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Sao_Paulo
+    cooldown:
+      default-days: 14
+    ignore:
+      - dependency-name: node
+        update-types: [version-update:semver-major]
