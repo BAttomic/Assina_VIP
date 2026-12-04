@@ -6,7 +6,6 @@ Levantadas na integração do front-end em 16/out/2026. Remova o item quando res
 
 | Item | Onde | Detalhe |
 |---|---|---|
-| Marca de terceiros no cartão 3D | `components/checkout/creditCardScene.ts` (`BRAND`, `LOGO_PATH`) | O cartão mostra "Jeezus BLACK", "JeezusDesign.", "jeezus.ai/black" e o símbolo da Claude, da Anthropic. Herança do demo original. Trocar pela identidade da AssinaVip |
 | Footer: suporte e políticas | `components/layout/Footer.tsx` | Suporte, Termos de uso, Privacidade e Reembolso aparecem como "em breve". Definir o canal de suporte (`SUPPORT_URL`) e criar as páginas de política. Redes sociais entram quando existirem perfis |
 | Preço divergente do Netflix | `data/products.ts` | O mesmo produto aparece por 25.35 na vitrine e por 13.99 na página de produto e no carrinho |
 | Página de termos | Link no checkout | `/termos` não existe e dá 404. O aceite dos termos é condição para pagar |

@@ -75,10 +75,9 @@ O componente cria a cena uma vez e depois só repassa mudanças pelas funções 
 | Aproximar ou afastar o cartão sem tocar na cena | `--scene-zoom` em `.card-stage` (`styles/checkout.css`) |
 | Mudar o enquadramento da câmera | Prop `distance` |
 | Trocar textos fixos do cartão | Constante `BRAND` em `creditCardScene.ts` |
-| Trocar o logotipo | Constante `LOGO_PATH` (path SVG em viewBox 16×16) em `creditCardScene.ts` |
 
 ### Cuidados
 
 - **`three` está travado em `0.128.0` exato.** A cena usa APIs do r128 (`outputEncoding`, `sRGBEncoding`, `physicallyCorrectLights`) que foram removidas em versões novas. Atualizar o Three.js exige portar a cena.
 - `creditCardScene.ts` tem `@ts-nocheck` e `eslint-disable` porque é um porte de um demo em JavaScript puro. Só a API pública é tipada. Se precisar mexer na cena, teste no navegador, porque nem o TypeScript nem o lint vão pegar erro ali.
-- **A marca no cartão não é da AssinaVip.** `BRAND` diz "Jeezus", "BLACK", "JeezusDesign." e "jeezus.ai/black", e o `LOGO_PATH` é o símbolo da Claude, da Anthropic. Os dois vieram do demo original e precisam ser trocados pela identidade da AssinaVip antes de ir para produção (ver [pendencias.md](pendencias.md)).
+- **A marca "Jeezus" no cartão é intencional.** `BRAND` ("Jeezus", "BLACK", "JeezusDesign.", "jeezus.ai/black") é do parceiro que desenhou o front e deve ficar. O cartão não tem logotipo: o símbolo da Claude que veio do demo original foi removido em dez/2026 e não deve voltar.
