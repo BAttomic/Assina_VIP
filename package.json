@@ -7,22 +7,39 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx scripts/db/migrate.ts",
+    "db:studio": "drizzle-kit studio",
+    "db:dev:up": "docker compose -f docker-compose.dev.yml up -d",
+    "db:dev:down": "docker compose -f docker-compose.dev.yml down"
   },
   "dependencies": {
+    "drizzle-orm": "^0.45.4",
     "lucide-react": "^0.468.0",
-    "next": "16.3.5",
+    "next": "16.4.6",
+    "postgres": "^4.1.1",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "three": "0.128.0"
+    "server-only": "^0.0.1",
+    "three": "0.128.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^20",
+    "@next/env": "16.4.6",
+    "@types/node": "^22.20.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/three": "0.128.0",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^9",
-    "eslint-config-next": "16.3.5",
-    "typescript": "^5"
+    "eslint-config-next": "16.4.6",
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^5.1.1"
+  },
+  "engines": {
+    "node": ">=22 <23"
   }
 }
