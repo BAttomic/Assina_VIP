@@ -16,12 +16,15 @@ services:
     env_file:
       - path: .env
         required: false
+    # Rede de entrada: o Dokploy ("Isolated Deployment" ligado no serviço) cria a rede
+    # assinavip-projeto-syhs54 (= appName), põe o app nela e conecta o Traefik. O app NÃO fica
+    # na dokploy-network: não enxerga os outros apps, o painel nem o banco do Dokploy.
+    # A rede é acrescentada pelo Dokploy no deploy; aqui só a de dados.
     networks:
       - net-assina-data
-      - dokploy-network
     labels:
       - traefik.enable=true
-      - traefik.docker.network=dokploy-network
+      - traefik.docker.network=assinavip-projeto-syhs54
       - traefik.http.routers.assina-vip.rule=Host(`assinavip.battomic.com`)
       - traefik.http.routers.assina-vip.entrypoints=websecure
       - traefik.http.routers.assina-vip.tls=true
@@ -31,6 +34,4 @@ services:
 
 networks:
   net-assina-data:
-    external: true
-  dokploy-network:
     external: true
