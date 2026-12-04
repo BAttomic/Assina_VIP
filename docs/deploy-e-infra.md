@@ -64,7 +64,9 @@ O `.gitattributes` força final de linha LF em `*.sh`. Com CRLF, o bash do conta
 | Rede | Tipo | Quem usa |
 |---|---|---|
 | `net-assina-data` | Overlay `--internal`, sem egress | App e banco |
-| `dokploy-network` | Rede do Dokploy | App (para o Traefik alcançá-lo) |
+| `assinavip-projeto-syhs54` | Bridge criada pelo Dokploy (**Isolated Deployment** ligado no serviço Projeto) | App e Traefik. É a única entrada do app |
+
+O app **não** fica na `dokploy-network`: assim não enxerga os outros apps da VPS, o painel nem o banco do Dokploy. O rótulo `traefik.docker.network` aponta para a rede isolada. Se o Isolated Deployment for desligado no Dokploy, o domínio para de funcionar.
 
 A `net-assina-data` é externa e precisa ser criada **uma vez** no servidor, via SSH:
 
