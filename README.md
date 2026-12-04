@@ -7,4 +7,4 @@ npm ci
 npm run dev
 ```
 
-Toda a documentação, incluindo padrões de código, arquitetura, deploy e pendências, está em [docs/](docs/README.md).
+Use Node 22 (`.nvmrc`). Toda a documentação, incluindo padrões de código, arquitetura, deploy e pendências, está em [docs/](docs/README.md).
