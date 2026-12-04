@@ -1,0 +1,111 @@
+# CI de todo PR (e da main): lint, typecheck, testes, build e o init do Postgres.
+# Actions fixadas por SHA de commit (tag entre comentários); o Dependabot atualiza.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: Lint, typecheck, testes e build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
+      - name: Build (o mesmo do Dockerfile)
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+          NEXT_PUBLIC_APP_URL: https://assinavip.battomic.com
+
+  postgres-init:
+    name: Init do Postgres e papéis
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-super
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPASSWORD: ci-super
+      POSTGRES_USER: postgres
+      APP_DB: assina_vip
+      APP_USER: assina_user
+      APP_PASSWORD: "ci-owner'com-aspas"
+      APP_RUNTIME_USER: assina_app
+      APP_RUNTIME_PASSWORD: "ci-app'com-aspas"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Roda o init como o entrypoint do Postgres faria
+        run: bash init/postgres-init.sh
+
+      - name: Dono do schema cria tabela; runtime lê e escreve, mas não faz DDL
+        run: |
+          set -euo pipefail
+          owner="postgresql://assina_user@localhost/assina_vip"
+          runtime="postgresql://assina_app@localhost/assina_vip"
+
+          # As senhas têm aspas simples de propósito: prova que o init não quebra nem injeta SQL.
+          PGPASSWORD="$APP_PASSWORD" psql "$owner" -v ON_ERROR_STOP=1 \
+            -c "CREATE TABLE ci_probe (id serial PRIMARY KEY, v text)"
+
+          PGPASSWORD="$APP_RUNTIME_PASSWORD" psql "$runtime" -v ON_ERROR_STOP=1 \
+            -c "INSERT INTO ci_probe (v) VALUES ('ok')" \
+            -c "SELECT count(*) FROM ci_probe" \
+            -c "UPDATE ci_probe SET v = 'ok2'" \
+            -c "DELETE FROM ci_probe"
+
+          if PGPASSWORD="$APP_RUNTIME_PASSWORD" psql "$runtime" -v ON_ERROR_STOP=1 \
+               -c "CREATE TABLE nao_pode (id int)" 2>/dev/null; then
+            echo "ERRO: o papel de runtime conseguiu fazer DDL"; exit 1
+          fi
+          if PGPASSWORD="$APP_RUNTIME_PASSWORD" psql "$runtime" -v ON_ERROR_STOP=1 \
+               -c "DROP TABLE ci_probe" 2>/dev/null; then
+            echo "ERRO: o papel de runtime conseguiu apagar tabela"; exit 1
+          fi
+          echo "Papéis OK."
+
+      - name: Script de produção (create-runtime-role.sql) num banco já inicializado
+        run: |
+          set -euo pipefail
+          psql -U postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE prod_like OWNER assina_user"
+          psql -U postgres -d prod_like -v ON_ERROR_STOP=1 \
+            -v owner=assina_user -v runtime_user=assina_app2 -v runtime_pw="x'y" -v app_db=prod_like \
+            -f scripts/db/create-runtime-role.sql
+          if PGPASSWORD="x'y" psql "postgresql://assina_app2@localhost/prod_like" -v ON_ERROR_STOP=1 \
+               -c "CREATE TABLE nao_pode (id int)" 2>/dev/null; then
+            echo "ERRO: runtime de produção conseguiu fazer DDL"; exit 1
+          fi
+          echo "Script de produção OK."

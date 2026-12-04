@@ -1,5 +1,5 @@
-# Next.js standalone — imagem enxuta pra Dokploy.
 # syntax=docker/dockerfile:1
+# Next.js standalone — imagem enxuta pra Dokploy.
 
 FROM node:22-alpine AS base
 RUN apk add --no-cache libc6-compat

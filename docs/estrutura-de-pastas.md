@@ -34,6 +34,10 @@ Assina_VIP/
 │   │   ├── products.ts              # Tipos de produto + dados MOCK do catálogo
 │   │   ├── categories.ts            # Categorias (MOCK) e helpers getCategory / productsInCategory
 │   │   └── blog.ts                  # Posts do blog (MOCK) + getPosts / getPostBySlug
+│   ├── server/                      # Back-end (só servidor). Ver banco-de-dados.md
+│   │   ├── env.ts                   # Variáveis de ambiente validadas (Zod)
+│   │   ├── db/client.ts             # Conexão com o Postgres (papel de runtime)
+│   │   └── modules/<modulo>/        # Um módulo por domínio: index.ts (API pública), schema.ts…
 │   ├── lib/
 │   │   ├── format.ts                # Utilitários puros usados por várias áreas (preço, data)
 │   │   └── site.ts                  # SITE_URL e SITE_NAME para links absolutos (SEO)
@@ -44,13 +48,24 @@ Assina_VIP/
 ├── public/
 │   └── assets/                      # Imagens servidas em /assets/*
 ├── docs/                            # Esta documentação
+├── drizzle/                         # Migrations SQL geradas pelo drizzle-kit (commitadas)
 ├── init/
-│   └── postgres-init.sh             # Roda só no 1º boot do Postgres (ver deploy-e-infra.md)
+│   └── postgres-init.sh             # Roda só no 1º boot do Postgres: papéis dono e runtime
+├── scripts/
+│   ├── db/                          # migrate.ts, create-runtime-role.sql
+│   └── test/                        # Apoio aos testes
+├── ops/backup/                      # Backup e teste de restauração (rodam no host)
+├── .github/                         # CI (workflows/ci.yml) e Dependabot
 ├── rascunhos_anotacoes/             # Material de referência (PDF de arquitetura). Fora da imagem Docker
 ├── Dockerfile                       # Build standalone para o Dokploy
 ├── docker-compose.yml               # App (Traefik, domínio)
-├── docker-compose.db.yml            # PostgreSQL, deploy separado
-├── next.config.ts                   # output: "standalone"
+├── docker-compose.db.yml            # PostgreSQL de produção, deploy separado
+├── docker-compose.dev.yml           # PostgreSQL de desenvolvimento (127.0.0.1:5433)
+├── drizzle.config.ts                # drizzle-kit (papel dono)
+├── vitest.config.ts
+├── .env.example                     # Modelo de variáveis (sem valores reais)
+├── .nvmrc                           # Node 22
+├── next.config.ts                   # output: "standalone", headers de segurança
 ├── eslint.config.mjs
 ├── tsconfig.json                    # Alias @/* -> src/*
 ├── AGENTS.md                        # Gerado pelo `next dev`. Não editar à mão
@@ -70,6 +85,9 @@ Assina_VIP/
 | Tipos e dados de catálogo | `src/data/`. Enquanto não houver API, são mocks |
 | Estilo de uma área nova | `src/styles/<área>.css` + `@import` em `globals.css` (ver [estilos-css.md](estilos-css.md)) |
 | Imagem estática | `public/assets/` com nome em kebab-case descritivo (`netflix-banner.jpg`, não `img-002.jpg`) |
+| Regra de negócio, acesso a banco | `src/server/modules/<modulo>/`. Tabelas em `schema.ts`, API pública em `index.ts` (ver [banco-de-dados.md](banco-de-dados.md)) |
+| Route Handler (webhook, API) | `src/app/api/<rota>/route.ts`, chamando um módulo |
+| Teste | Ao lado do arquivo testado: `nome.test.ts` |
 | Documentação | `docs/`, e um link no índice [README.md](README.md) |
 
 ## Regras
@@ -77,4 +95,4 @@ Assina_VIP/
 - `src/app/` contém só arquivos de convenção do Next (`page`, `layout`, `loading`, `error`, `route`…). Componentes de página vivem em `src/components/`.
 - Um componente por arquivo. O nome do arquivo é o nome do componente.
 - Rotas em português (`/carrinho`, `/produto`), porque aparecem para o cliente na URL.
-- Quando o back-end entrar, os módulos de domínio de [arquitetura.md](arquitetura.md) (Catálogo, Estoque, Carrinho, Pedido, Pagamento, Assinatura, Cupom, Cliente) ganham fronteiras próprias. Um módulo não importa a camada de dados de outro.
+- Os módulos de domínio de [arquitetura.md](arquitetura.md) (Catálogo, Estoque, Carrinho, Pedido, Pagamento, Assinatura, Cupom, Cliente) vivem em `src/server/modules/`. Um módulo não importa a camada de dados de outro, e o front não importa `@/server/db`. O ESLint verifica.

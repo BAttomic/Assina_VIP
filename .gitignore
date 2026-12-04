@@ -43,3 +43,6 @@ next-env.d.ts
 *.rar
 node_modules/
 .next/
+
+# o modelo de variáveis é versionado
+!.env.example

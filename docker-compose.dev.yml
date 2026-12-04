@@ -1,0 +1,35 @@
+# Postgres de DESENVOLVIMENTO. Separado do de produção (docker-compose.db.yml), que o Dokploy usa.
+#   npm run db:dev:up     # sobe em 127.0.0.1:5433
+#   npm run db:dev:down   # para (o volume continua; apague com `docker volume rm`)
+# As senhas abaixo são só de desenvolvimento local e batem com o .env.example.
+# Nunca reutilize em produção.
+
+name: assina-vip-dev
+
+services:
+  assina-postgres-dev:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: dev-super
+      POSTGRES_DB: postgres
+      APP_DB: assina_vip
+      APP_USER: assina_user
+      APP_PASSWORD: dev-owner
+      APP_RUNTIME_USER: assina_app
+      APP_RUNTIME_PASSWORD: dev-app
+    ports:
+      # Só localhost: nunca expor o banco de dev na interface pública da VPS.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - vol-assina-postgres-dev:/var/lib/postgresql/data
+      - ./init/postgres-init.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  vol-assina-postgres-dev:

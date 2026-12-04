@@ -16,6 +16,10 @@ services:
       APP_DB: assina_vip
       APP_USER: ${PG_APP_USER:?defina PG_APP_USER no Environment}
       APP_PASSWORD: ${PG_APP_PASSWORD:?defina PG_APP_PASSWORD no Environment}
+      # Papel de runtime do app (sem DDL). Só é usado pelo init num volume novo; em produção o
+      # papel é criado à mão (docs/banco-de-dados.md). Cadastre no Environment ANTES do deploy.
+      APP_RUNTIME_USER: ${PG_RUNTIME_USER:?defina PG_RUNTIME_USER no Environment}
+      APP_RUNTIME_PASSWORD: ${PG_RUNTIME_PASSWORD:?defina PG_RUNTIME_PASSWORD no Environment}
     volumes:
       - vol-assina-postgres:/var/lib/postgresql/data
       # Só roda no primeiro boot (volume vazio): cria o usuário do app como dono do database assina_vip.

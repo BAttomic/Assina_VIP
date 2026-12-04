@@ -3,11 +3,13 @@
 ## Antes de começar
 
 - **Next.js 16.** Leia o guia em `node_modules/next/dist/docs/` antes de usar uma API do Next. Muita coisa mudou desde o Next 14/15.
+- Node 22 (`.nvmrc`).
 - Rode antes de cada commit:
 
 ```bash
 npm run lint
 npm run typecheck
+npm test
 npm run build
 ```
 
@@ -50,6 +52,8 @@ O `build` é o mesmo que roda no Dokploy. Se ele falha local, o deploy falha.
 
 ## Preços
 
+**Dinheiro é sempre inteiro em centavos** (`priceCents: 1399`), no banco e no código. Nunca `float` nem conta como `13.99 * qty`. Conversão para reais só na exibição.
+
 Toda exibição de preço passa por `src/lib/format.ts`. Não formate preço inline com `toFixed` ou `toLocaleString`.
 
 O formato é único, real brasileiro (`formatPrice(13.99)` resulta em "R$ 13,99"). Desconto percentual também sai de lá (`discountPercent`).
@@ -77,6 +81,13 @@ O formato é único, real brasileiro (`formatPrice(13.99)` resulta em "R$ 13,99"
 - Animação respeita `prefers-reduced-motion`.
 - Elementos puramente visuais usam `aria-hidden="true"` (ex.: palco do cartão 3D, dots do Hero).
 
+## Back-end
+
+- Código de servidor fica em `src/server/` e começa com `import "server-only"` quando tocar segredo ou banco.
+- Variáveis de ambiente só via `env()` de `src/server/env.ts`, nunca `process.env` solto (exceção: `NEXT_PUBLIC_*` no front).
+- Fronteiras entre módulos e regras de banco: [banco-de-dados.md](banco-de-dados.md).
+- Testes obrigatórios para dinheiro, estoque, cupom, webhook e máquina de estados.
+
 ## Dados sensíveis
 
 Dados de cartão têm regras próprias e inegociáveis. Leia [checkout-e-cartao-3d.md](checkout-e-cartao-3d.md) antes de mexer no checkout.
@@ -85,10 +96,14 @@ Dados de cartão têm regras próprias e inegociáveis. Leia [checkout-e-cartao-
 
 | Pacote | Versão | Observação |
 |---|---|---|
-| `next` | 16.3.5 (exata) | Atualizar junto com `eslint-config-next` |
+| `next` | 16.4.6 (exata) | Atualizar junto com `eslint-config-next` e `@next/env` |
 | `react`, `react-dom` | 19.2.8 (exata) | |
 | `three` | **0.128.0 (exata)** | A cena do cartão usa APIs do r128 que não existem em versões novas. Não atualize sem portar a cena |
 | `@types/three` | 0.128.0 (exata) | Acompanha o `three` |
 | `lucide-react` | ^0.468.0 | Ver ícones de marca acima |
+| `drizzle-orm` / `drizzle-kit` | ^0.45 / ^0.31 | ORM e migrations |
+| `postgres` | ^4.1 | Driver (postgres.js) |
+| `zod` | ^4.6.7 | Validação (env, entradas). Mínimo 4.6.6 por segurança |
+| `vitest` | ^5.1 | Testes |
 
 Não há Tailwind, CSS-in-JS nem biblioteca de componentes. Adicionar qualquer um deles é uma decisão de projeto, não de tarefa.

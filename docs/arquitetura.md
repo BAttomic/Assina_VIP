@@ -1,6 +1,6 @@
 # Arquitetura
 
-Resumo das decisões do documento de arquitetura (`rascunhos_anotacoes/estrutura.pdf`, v2, revisado a partir do briefing real do cliente). Quando uma decisão mudar, atualize este arquivo.
+Resumo das decisões do documento de arquitetura (`rascunhos_anotacoes/estrutura.pdf`, v2, revisado a partir do briefing real do cliente), atualizado com as decisões do back-end de dez/2026. Quando uma decisão mudar, atualize este arquivo.
 
 ## Premissa de escala
 
@@ -33,43 +33,66 @@ Motivos: custo de um serviço só, velocidade de entrega com equipe pequena, tra
 | Camada | Decisão |
 |---|---|
 | Front-end | Next.js (React). SSR/ISR disponível para SEO depois |
-| Back-end | **A definir.** O documento recomenda Node.js (NestJS) ou Python (Django/FastAPI). A prioridade é velocidade de desenvolvimento |
-| Banco | PostgreSQL único. Sem réplicas, sharding ou NoSQL neste estágio |
-| Cache | Redis opcional, para sessão de carrinho de visitante e disponibilidade de produto |
+| Back-end | **Dentro do Next.js 16:** Route Handlers e Server Actions, com o domínio em `src/server/modules/`. Um **worker** (jobs e cron: expirar reservas, reconciliar pagamentos, enviar e-mail) no mesmo repositório e na mesma imagem. Sem NestJS/FastAPI |
+| ORM | **Drizzle ORM** + `drizzle-kit` para migrations, driver postgres.js (ver [banco-de-dados.md](banco-de-dados.md)) |
+| Banco | PostgreSQL 16 único (o do Dokploy). Dois papéis: dono do schema (migrations) e runtime (app, sem DDL). Sem réplicas, sharding ou NoSQL |
+| Cache | Nenhum por enquanto. O carrinho de visitante fica em cookie assinado + banco |
 | Infra | Um ambiente de container. Na prática, Dokploy (ver [deploy-e-infra.md](deploy-e-infra.md)) |
-| Fila | Opcional e leve (ex.: SQS), só se e-mail e webhook precisarem ser desacoplados |
+| Fila | Tabela de jobs no próprio Postgres, consumida pelo worker. Sem SQS/Kafka |
+
+## Produto vendido
+
+**Credenciais de acesso e perfis** (login e senha de contas). Decisão do cliente. O risco (termos de uso dos serviços de terceiros e política do gateway) está em [pendencias.md](pendencias.md).
 
 ## Estoque e overselling
 
-- **Optimistic locking** no Postgres (coluna `version` na tabela de estoque) basta para esse volume.
-- Fluxo:
-  1. O checkout tenta **reservar** a quantidade numa transação (`SELECT … FOR UPDATE` ou checagem otimista).
-  2. Sem estoque suficiente, o produto vira **Esgotado** automaticamente (`sold_out = true` quando `quantidade <= 0`).
-  3. A reserva **expira** em 15 a 30 minutos se o pagamento não for concluído.
-- Um cron simples limpa reservas expiradas. Não precisa de mensageria.
+- **Estoque digital é um conjunto de credenciais únicas, não um contador.** Cada credencial é uma linha.
+- Reserva por linha, com trava pessimista que não bloqueia outros compradores:
+  ```sql
+  UPDATE credentials SET order_id = $2, status = 'reserved', reserved_at = now()
+  WHERE id = (SELECT id FROM credentials
+              WHERE product_id = $1 AND order_id IS NULL AND status = 'available'
+              FOR UPDATE SKIP LOCKED LIMIT 1)
+  RETURNING id;
+  ```
+- A reserva **expira** em 15 a 30 minutos sem pagamento (job no worker) e a credencial volta a `available`.
+- Produto sem credencial disponível vira **Esgotado** automaticamente.
+- **Credenciais criptografadas na aplicação** (AES-256-GCM), chave em variável de ambiente, fora do banco. Só são reveladas depois do pagamento confirmado, com log de auditoria.
+
+## Pedido
+
+Máquina de estados: `aguardando_pagamento → pago → entregue`, mais `expirado`, `reembolsado` e `chargeback`. Transições só por funções do módulo Pedido.
+
+Entrega automática: o sistema reserva uma credencial por item e entrega por e-mail e pela página do pedido.
 
 ## Pagamentos
 
-Requisitos: cartão, Pix, parcelamento próprio, carteira digital e, possivelmente, cripto.
+Gateway: **Mercado Pago**, com **Pix e cartão desde o início**.
 
 | Método | Decisão |
 |---|---|
-| Cartão, Pix e carteira | Um único gateway nacional (ex.: Pagar.me, Mercado Pago; Stripe se operar fora do Brasil) |
-| Parcelamento próprio | Lógica interna: o pedido nasce com um plano de parcelas gerido pela plataforma |
-| Cripto | Integração separada e opcional, fora do MVP (ex.: Coinbase Commerce, BitPay), sem custodiar ativos |
+| Pix | QR code e copia-e-cola, com expiração |
+| Cartão | Tokenização no navegador pelo SDK do Mercado Pago, 3DS quando exigido. Número, CVV e validade nunca passam pelo nosso servidor. Escopo PCI SAQ A-EP (ver [seguranca.md](seguranca.md)) |
+| Parcelamento | **Do emissor, via gateway.** Parcelamento próprio está fora do escopo |
+| Cripto | Fora do MVP |
 
-**Idempotência é obrigatória.** Toda chamada de cobrança usa uma chave de idempotência, para não cobrar duas vezes num reenvio.
+- Pagamento é **assíncrono**: webhook com assinatura verificada (`x-signature`), idempotência pelo id do evento e job de reconciliação para webhooks perdidos.
+- **Idempotência é obrigatória.** Toda cobrança usa uma chave de idempotência.
+- **Dinheiro sempre em centavos inteiros**, nunca `float`.
+
+## Fraude
+
+Rate limit em checkout, consulta de pedido e cupom. IP (`CF-Connecting-IP`) e user agent registrados no pedido. Limite de tentativas de cartão por IP e e-mail.
 
 ## Assinatura e compra única no mesmo carrinho
 
-- **Compra única:** pagamento único e geração de código de resgate.
-- **Assinatura:** usar a **recorrência nativa do gateway** (cobrança por token de cartão) no MVP. Motor próprio só se as regras ficarem muito específicas.
-- Modelagem sugerida: tabela `subscriptions` ligada ao cliente ou ao "pedido-mãe", com status `active`, `paused` ou `canceled` e a data da próxima cobrança.
+- **Compra única:** pagamento único e entrega da credencial.
+- **Assinatura:** **recorrência nativa do Mercado Pago**, depois do fluxo de compra única. Tabela `subscriptions` com status `active`, `paused` ou `canceled` e a data da próxima cobrança.
 
 ## Checkout sem conta (guest checkout)
 
 - O cliente compra informando só e-mail ou telefone, e endereço quando houver entrega física.
-- O pedido gera um **código de resgate único** enviado por e-mail, WhatsApp ou SMS. Ele serve para consultar o pedido ou acessar a assinatura sem login.
+- O pedido gera um **token aleatório de 128 bits**, enviado num link por e-mail. Ele dá acesso à página do pedido sem login, com rate limit na consulta.
 - Depois da compra, oferecer criar conta e vincular os pedidos anteriores pelo e-mail.
 - **Decisão em aberto com o cliente:** se o código de resgate pode pausar ou cancelar assinatura sem conta, ou se assinatura vai exigir conta.
 
